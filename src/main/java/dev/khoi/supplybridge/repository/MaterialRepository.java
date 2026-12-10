@@ -13,7 +13,7 @@ public interface MaterialRepository {
 
     List<Material> findAll();
 
-    boolean existByNumber(String materialNumber);
+    boolean existsByNumber(String materialNumber);
 
     boolean removeByNumber(String materialNumber);
 

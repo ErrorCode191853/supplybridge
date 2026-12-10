@@ -22,13 +22,10 @@ public class InMemoryMaterialRepository implements MaterialRepository {
             throw new IllegalArgumentException("Material number cannot be null or empty");
         }
 
-        Material existingMaterial = storage.get(materialNumber);
-        if (existingMaterial != null) {
+        // Atomic check-and-insert: putIfAbsent returns the existing value if the key is already present.
+        if (storage.putIfAbsent(materialNumber, material) != null) {
             throw new IllegalArgumentException("Material with number " + materialNumber + " already exists");
         }
-
-        storage.put(materialNumber, material);
-
     }
 
     @Override
@@ -49,7 +46,7 @@ public class InMemoryMaterialRepository implements MaterialRepository {
     }
 
     @Override
-    public boolean existByNumber(String materialNumber) {
+    public boolean existsByNumber(String materialNumber) {
 
         if (materialNumber == null) {
             return false;
