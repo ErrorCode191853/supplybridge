@@ -34,7 +34,7 @@ public class InMemoryMaterialRepository implements MaterialRepository {
         if (materialNumber == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(storage.get(materialNumber));
+        return Optional.ofNullable(storage.get(materialNumber.strip()));
 
     }
 
@@ -51,7 +51,7 @@ public class InMemoryMaterialRepository implements MaterialRepository {
         if (materialNumber == null) {
             return false;
         }
-        return storage.containsKey(materialNumber);
+        return storage.containsKey(materialNumber.strip());
 
     }
 
@@ -61,7 +61,7 @@ public class InMemoryMaterialRepository implements MaterialRepository {
         if (materialNumber == null) {
             return false;
         }
-        return storage.remove(materialNumber) != null;
+        return storage.remove(materialNumber.strip()) != null;
 
     }
 

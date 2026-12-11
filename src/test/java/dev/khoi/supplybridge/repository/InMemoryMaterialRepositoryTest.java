@@ -86,6 +86,70 @@ class InMemoryMaterialRepositoryTest {
         assertEquals(1, snapshot.size());
     }
 
+    @Test
+    void returnedMaterialSharesReferenceWithStoredMaterial() {
+        repository.add(material("MAT-001", "Steel Bolt"));
+
+        Material fromFindAll = repository.findAll().get(0);
+        fromFindAll.rename("Steel Hex Bolt");
+
+        Material fromFindByNumber = repository.findByNumber("MAT-001").orElseThrow();
+        assertEquals("Steel Hex Bolt", fromFindByNumber.getName());
+    }
+
+    @Test
+    void findAllReturnsUnmodifiableList() {
+        repository.add(material("MAT-001", "Steel bolt"));
+        List<Material> all = repository.findAll();
+
+        assertThrows(UnsupportedOperationException.class, all::clear);
+
+        assertTrue(repository.existsByNumber("MAT-001"));
+        assertEquals(1, repository.findAll().size());
+    }
+
+    // whitespace normalization
+
+    @Test
+    void findByNumberIgnoresSurroundingWhitespace() {
+        Material bolt = material("MAT-001", "Steel bolt");
+        repository.add(bolt);
+
+        assertSame(bolt, repository.findByNumber("  MAT-001\t").orElseThrow());
+    }
+
+    @Test
+    void existsByNumberIgnoresSurroundingWhitespace() {
+        repository.add(material("MAT-001", "Steel bolt"));
+
+        assertTrue(repository.existsByNumber(" MAT-001 "));
+    }
+
+    @Test
+    void removeByNumberIgnoresSurroundingWhitespace() {
+        repository.add(material("MAT-001", "Steel bolt"));
+
+        assertTrue(repository.removeByNumber("\tMAT-001  "));
+        assertFalse(repository.existsByNumber("MAT-001"));
+    }
+
+    @Test
+    void blankNumberLookupsFindNothing() {
+        repository.add(material("MAT-001", "Steel bolt"));
+
+        assertTrue(repository.findByNumber("   ").isEmpty());
+        assertFalse(repository.existsByNumber("   "));
+        assertFalse(repository.removeByNumber("   "));
+    }
+
+    @Test
+    void addWithPaddedNumberIsStoredAndDetectedAsDuplicate() {
+        repository.add(material("  MAT-001 ", "Steel bolt"));
+
+        assertTrue(repository.existsByNumber("MAT-001"));
+        assertThrows(IllegalArgumentException.class, () -> repository.add(material("MAT-001", "Other")));
+    }
+
     // existsByNumber
 
     @Test
